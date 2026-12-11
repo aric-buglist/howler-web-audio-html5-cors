@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Howler / Web Audio CORS minimal demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f6f8fb;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+      }
+      section {
+        margin: 16px 0;
+        padding: 18px;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #fff;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 10px;
+      }
+      button,
+      audio {
+        margin: 6px 8px 6px 0;
+      }
+      button {
+        border: 0;
+        border-radius: 10px;
+        padding: 9px 14px;
+        background: #2563eb;
+        color: #fff;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #475569;
+      }
+      pre {
+        overflow-x: auto;
+        padding: 12px;
+        border-radius: 10px;
+        background: #0f172a;
+        color: #e2e8f0;
+        font-size: 12px;
+      }
+      .muted {
+        color: #64748b;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Remote audio: HTML5 Audio vs Web Audio decoding</h1>
+      <p class="muted">
+        Replace the sample URL with <code>?audio=https://example.com/sample.mp3</code>. This demo isolates the browser
+        resource-read model; it does not depend on the teaching preview iframe. See <a href="./fixed.html">fixed.html</a>
+        for the HTML5 Audio-only playback path.
+      </p>
+
+      <section>
+        <h2>1. Plain HTMLAudio element</h2>
+        <p class="muted">
+          The browser streams the media internally. JavaScript does not receive the decoded audio bytes, so a plain
+          media element usually does not need CORS unless <code>crossorigin</code> is set.
+        </p>
+        <audio id="plain-audio" controls preload="metadata"></audio>
+      </section>
+
+      <section>
+        <h2>2. Web Audio: fetch bytes then decodeAudioData</h2>
+        <p class="muted">
+          This path reads the response as an <code>ArrayBuffer</code> and decodes it in JavaScript. That makes the
+          response a JS-readable cross-origin resource, so the server must return CORS headers.
+        </p>
+        <button id="web-audio-button">Fetch ArrayBuffer and decode</button>
+        <pre id="web-audio-status">Idle.</pre>
+      </section>
+
+      <section>
+        <h2>3. Howler comparison</h2>
+        <p class="muted">
+          Howler <code>html5: false</code> uses Web Audio and downloads/decodes through the browser audio pipeline.
+          Howler <code>html5: true</code> creates an HTMLAudio element and keeps the media loading inside the media
+          element.
+        </p>
+        <button id="howler-webaudio-button">Howler: html5=false</button>
+        <button id="howler-html5-button" class="secondary">Howler: html5=true</button>
+        <pre id="howler-status">Idle.</pre>
+      </section>
+    </main>
+
+    <script>
+      const sampleAudio =
+        'https://elp-asset.luca-ai-bio.com/user-upload/courseware/202612/09/13c2bd4a-1bea-4c8f-bb2f-fa2f1f5417fc.mp3';
+      const params = new URLSearchParams(location.search);
+      const audioUrl = params.get('audio') || sampleAudio;
+
+      const plainAudio = document.querySelector('#plain-audio');
+      const webAudioStatus = document.querySelector('#web-audio-status');
+      const howlerStatus = document.querySelector('#howler-status');
+
+      plainAudio.src = audioUrl;
+
+      let webAudioContext = null;
+      let activeHowl = null;
+
+      const setStatus = (element, message) => {
+        element.textContent = `${new Date().toISOString()}\n${message}`;
+      };
+
+      const stopHowl = () => {
+        if (activeHowl) {
+          activeHowl.unload();
+          activeHowl = null;
+        }
+      };
+
+      document.querySelector('#web-audio-button').addEventListener('click', async () => {
+        setStatus(webAudioStatus, 'Fetching remote audio as ArrayBuffer...');
+        try {
+          const response = await fetch(audioUrl);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const arrayBuffer = await response.arrayBuffer();
+
+          webAudioContext = webAudioContext || new (window.AudioContext || window.webkitAudioContext)();
+          const decoded = await webAudioContext.decodeAudioData(arrayBuffer);
+          const source = webAudioContext.createBufferSource();
+          source.buffer = decoded;
+          source.connect(webAudioContext.destination);
+          source.start();
+
+          setStatus(webAudioStatus, `Decoded ${decoded.duration.toFixed(2)}s with Web Audio.`);
+        } catch (error) {
+          setStatus(webAudioStatus, `Web Audio path failed:\n${error && error.message ? error.message : error}`);
+        }
+      });
+
+      const playHowl = (html5) => {
+        stopHowl();
+        if (typeof Howl === 'undefined') {
+          setStatus(howlerStatus, 'Howler CDN did not load.');
+          return;
+        }
+
+        activeHowl = new Howl({
+          src: [audioUrl],
+          html5,
+          preload: true,
+          onload: () => setStatus(howlerStatus, `Howler loaded with html5=${String(html5)}.`),
+          onloaderror: (_id, error) =>
+            setStatus(howlerStatus, `Howler load error (html5=${String(html5)}):\n${error}`),
+          onplayerror: (_id, error) =>
+            setStatus(howlerStatus, `Howler play error (html5=${String(html5)}):\n${error}`)
+        });
+        activeHowl.play();
+      };
+
+      document.querySelector('#howler-webaudio-button').addEventListener('click', () => playHowl(false));
+      document.querySelector('#howler-html5-button').addEventListener('click', () => playHowl(true));
+
+      window.addEventListener('beforeunload', stopHowl);
+    </script>
+  </body>
+</html>

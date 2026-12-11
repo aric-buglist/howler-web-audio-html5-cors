@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fixed remote audio playback</title>
+    <script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f6f8fb;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+      }
+      section {
+        margin: 16px 0;
+        padding: 18px;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #fff;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 10px;
+      }
+      button,
+      audio {
+        margin: 6px 8px 6px 0;
+      }
+      button {
+        border: 0;
+        border-radius: 10px;
+        padding: 9px 14px;
+        background: #16a34a;
+        color: #fff;
+        cursor: pointer;
+      }
+      pre {
+        overflow-x: auto;
+        padding: 12px;
+        border-radius: 10px;
+        background: #0f172a;
+        color: #e2e8f0;
+        font-size: 12px;
+      }
+      .muted {
+        color: #64748b;
+        font-size: 13px;
+      }
+      a {
+        color: #2563eb;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Fixed: remote audio uses HTML5 Audio</h1>
+      <p class="muted">
+        This page avoids the Web Audio <code>fetch → ArrayBuffer → decodeAudioData()</code> path. The browser media
+        element loads and streams the remote mp3 without exposing the decoded bytes to JavaScript.
+      </p>
+
+      <section>
+        <h2>Plain HTMLAudio</h2>
+        <audio id="plain-audio" controls preload="metadata"></audio>
+      </section>
+
+      <section>
+        <h2>Howler with <code>html5: true</code></h2>
+        <button id="play-html5-howler">Play remote mp3 through Howler HTML5 Audio</button>
+        <pre id="status">Idle.</pre>
+      </section>
+
+      <section>
+        <h2>Fix snippet</h2>
+        <pre>const howl = new Howl({
+  src: [remoteAudioUrl],
+  html5: true,
+  preload: true
+});
+
+howl.play();</pre>
+        <p class="muted">
+          If JavaScript still needs the audio bytes for scoring, waveform analysis, or speech comparison, that
+          explicit read path still requires CORS or a same-origin proxy.
+        </p>
+        <p><a href="./index.html">Back to the comparison demo</a></p>
+      </section>
+    </main>
+
+    <script>
+      const sampleAudio =
+        'https://elp-asset.luca-ai-bio.com/user-upload/courseware/202612/09/13c2bd4a-1bea-4c8f-bb2f-fa2f1f5417fc.mp3';
+      const params = new URLSearchParams(location.search);
+      const audioUrl = params.get('audio') || sampleAudio;
+
+      const plainAudio = document.querySelector('#plain-audio');
+      const status = document.querySelector('#status');
+      plainAudio.src = audioUrl;
+
+      let activeHowl = null;
+
+      const setStatus = (message) => {
+        status.textContent = `${new Date().toISOString()}\n${message}`;
+      };
+
+      const stopHowl = () => {
+        if (activeHowl) {
+          activeHowl.unload();
+          activeHowl = null;
+        }
+      };
+
+      document.querySelector('#play-html5-howler').addEventListener('click', () => {
+        stopHowl();
+
+        if (typeof Howl === 'undefined') {
+          setStatus('Howler CDN did not load.');
+          return;
+        }
+
+        activeHowl = new Howl({
+          src: [audioUrl],
+          html5: true,
+          preload: true,
+          onload: () => setStatus('Howler loaded with html5: true.'),
+          onloaderror: (_id, error) => setStatus(`Howler load error:\n${error}`),
+          onplayerror: (_id, error) => setStatus(`Howler play error:\n${error}`)
+        });
+
+        activeHowl.play();
+      });
+
+      window.addEventListener('beforeunload', stopHowl);
+    </script>
+  </body>
+</html>
