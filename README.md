@@ -18,6 +18,7 @@ python3 -m http.server 8080
 Open:
 
 - `http://localhost:8080/index.html` — audio playback path comparison.
+- `http://localhost:8080/fixed.html` — fixed version using HTML5 Audio / Howler `html5: true`.
 - `http://localhost:8080/iframe-host.html` — same-origin iframe wrapper check.
 
 Optional audio URL override:
