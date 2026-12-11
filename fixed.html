@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Fixed remote audio playback</title>
+    <title>修复版远程音频播放</title>
     <script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
     <style>
       body {
@@ -62,25 +62,24 @@
   </head>
   <body>
     <main>
-      <h1>Fixed: remote audio uses HTML5 Audio</h1>
+      <h1>修复：远程音频使用 HTML5 Audio</h1>
       <p class="muted">
-        This page avoids the Web Audio <code>fetch → ArrayBuffer → decodeAudioData()</code> path. The browser media
-        element loads and streams the remote mp3 without exposing the decoded bytes to JavaScript.
+        本页面避开 Web Audio 的 <code>fetch → ArrayBuffer → decodeAudioData()</code> 路径。浏览器媒体元素负责加载和流式播放，JavaScript 不读取解码后的音频二进制。
       </p>
 
       <section>
-        <h2>Plain HTMLAudio</h2>
+        <h2>普通 HTMLAudio</h2>
         <audio id="plain-audio" controls preload="metadata"></audio>
       </section>
 
       <section>
-        <h2>Howler with <code>html5: true</code></h2>
-        <button id="play-html5-howler">Play remote mp3 through Howler HTML5 Audio</button>
-        <pre id="status">Idle.</pre>
+        <h2>Howler 开启 <code>html5: true</code></h2>
+        <button id="play-html5-howler">通过 Howler HTML5 Audio 播放远程音频</button>
+        <pre id="status">等待操作。</pre>
       </section>
 
       <section>
-        <h2>Fix snippet</h2>
+        <h2>修复代码</h2>
         <pre>const howl = new Howl({
   src: [remoteAudioUrl],
   html5: true,
@@ -89,10 +88,9 @@
 
 howl.play();</pre>
         <p class="muted">
-          If JavaScript still needs the audio bytes for scoring, waveform analysis, or speech comparison, that
-          explicit read path still requires CORS or a same-origin proxy.
+          如果 JavaScript 仍然需要读取音频做评分、波形分析或语音对比，这条主动读取路径仍然需要 CORS 或同源代理。
         </p>
-        <p><a href="./index.html">Back to the comparison demo</a></p>
+        <p><a href="./index.html">返回问题对比页</a></p>
       </section>
     </main>
 
@@ -123,7 +121,7 @@ howl.play();</pre>
         stopHowl();
 
         if (typeof Howl === 'undefined') {
-          setStatus('Howler CDN did not load.');
+          setStatus('Howler CDN 加载失败。');
           return;
         }
 
@@ -131,9 +129,9 @@ howl.play();</pre>
           src: [audioUrl],
           html5: true,
           preload: true,
-          onload: () => setStatus('Howler loaded with html5: true.'),
-          onloaderror: (_id, error) => setStatus(`Howler load error:\n${error}`),
-          onplayerror: (_id, error) => setStatus(`Howler play error:\n${error}`)
+          onload: () => setStatus('Howler 已使用 html5: true 加载完成。'),
+          onloaderror: (_id, error) => setStatus(`Howler 加载失败：\n${error}`),
+          onplayerror: (_id, error) => setStatus(`Howler 播放失败：\n${error}`)
         });
 
         activeHowl.play();

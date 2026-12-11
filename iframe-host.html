@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Same-origin preview iframe check</title>
+    <title>同源 iframe 检查</title>
     <style>
       body {
         margin: 0;
@@ -27,15 +27,15 @@
     </style>
   </head>
   <body>
-    <h1>Same-origin iframe, no sandbox attribute</h1>
+    <h1>同源 iframe，未设置 sandbox</h1>
     <pre id="origin"></pre>
-    <iframe src="./index.html" title="Minimal audio demo"></iframe>
+    <iframe src="./index.html" title="音频最小复现 Demo"></iframe>
 
     <script>
       document.querySelector('#origin').textContent = [
-        `Host origin: ${location.origin}`,
-        'The child iframe has no sandbox="allow-same-origin" restriction in this demo.',
-        'A same-origin iframe does not remove the Origin header from child-to-remote requests.'
+        `父页面 Origin：${location.origin}`,
+        '本 Demo 的子 iframe 没有设置 sandbox="allow-same-origin" 限制。',
+        '同源 iframe 不会移除子页面发起远程请求时的 Origin。'
       ].join('\n');
     </script>
   </body>

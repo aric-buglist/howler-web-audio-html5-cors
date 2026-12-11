@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Howler / Web Audio CORS minimal demo</title>
+    <title>Howler / Web Audio CORS 最小复现</title>
     <script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
     <style>
       body {
@@ -58,46 +58,43 @@
         color: #64748b;
         font-size: 13px;
       }
+      a {
+        color: #2563eb;
+      }
     </style>
   </head>
   <body>
     <main>
-      <h1>Remote audio: HTML5 Audio vs Web Audio decoding</h1>
+      <h1>远程音频：HTML5 Audio 与 Web Audio 解码对比</h1>
       <p class="muted">
-        Replace the sample URL with <code>?audio=https://example.com/sample.mp3</code>. This demo isolates the browser
-        resource-read model; it does not depend on the teaching preview iframe. See <a href="./fixed.html">fixed.html</a>
-        for the HTML5 Audio-only playback path.
+        可以通过 <code>?audio=https://example.com/sample.mp3</code> 替换示例音频。本页面只验证浏览器音频资源读取模型，不依赖教学预览 iframe。查看 <a href="./fixed.html">修复版页面</a>。
       </p>
 
       <section>
-        <h2>1. Plain HTMLAudio element</h2>
+        <h2>1. 普通 HTMLAudio 元素</h2>
         <p class="muted">
-          The browser streams the media internally. JavaScript does not receive the decoded audio bytes, so a plain
-          media element usually does not need CORS unless <code>crossorigin</code> is set.
+          浏览器媒体元素在内部加载并播放音频，JavaScript 不会拿到解码后的音频二进制；除非显式设置 <code>crossorigin</code>，否则普通媒体播放通常不需要 CORS。
         </p>
         <audio id="plain-audio" controls preload="metadata"></audio>
       </section>
 
       <section>
-        <h2>2. Web Audio: fetch bytes then decodeAudioData</h2>
+        <h2>2. Web Audio：读取二进制后解码</h2>
         <p class="muted">
-          This path reads the response as an <code>ArrayBuffer</code> and decodes it in JavaScript. That makes the
-          response a JS-readable cross-origin resource, so the server must return CORS headers.
+          该路径先把响应读取为 <code>ArrayBuffer</code>，再交给 JavaScript 中的 <code>decodeAudioData()</code> 解码。跨源响应会变成 JS 可读资源，因此必须返回 CORS 响应头。
         </p>
-        <button id="web-audio-button">Fetch ArrayBuffer and decode</button>
-        <pre id="web-audio-status">Idle.</pre>
+        <button id="web-audio-button">读取 ArrayBuffer 并解码</button>
+        <pre id="web-audio-status">等待操作。</pre>
       </section>
 
       <section>
-        <h2>3. Howler comparison</h2>
+        <h2>3. Howler 模式对比</h2>
         <p class="muted">
-          Howler <code>html5: false</code> uses Web Audio and downloads/decodes through the browser audio pipeline.
-          Howler <code>html5: true</code> creates an HTMLAudio element and keeps the media loading inside the media
-          element.
+          Howler <code>html5: false</code> 使用 Web Audio，远程音频会进入浏览器音频加载和解码管线；Howler <code>html5: true</code> 创建 HTMLAudio 元素，媒体加载留在媒体元素内部。
         </p>
-        <button id="howler-webaudio-button">Howler: html5=false</button>
-        <button id="howler-html5-button" class="secondary">Howler: html5=true</button>
-        <pre id="howler-status">Idle.</pre>
+        <button id="howler-webaudio-button">Howler：html5=false</button>
+        <button id="howler-html5-button" class="secondary">Howler：html5=true</button>
+        <pre id="howler-status">等待操作。</pre>
       </section>
     </main>
 
@@ -128,7 +125,7 @@
       };
 
       document.querySelector('#web-audio-button').addEventListener('click', async () => {
-        setStatus(webAudioStatus, 'Fetching remote audio as ArrayBuffer...');
+        setStatus(webAudioStatus, '正在读取远程音频 ArrayBuffer...');
         try {
           const response = await fetch(audioUrl);
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -141,16 +138,16 @@
           source.connect(webAudioContext.destination);
           source.start();
 
-          setStatus(webAudioStatus, `Decoded ${decoded.duration.toFixed(2)}s with Web Audio.`);
+          setStatus(webAudioStatus, `Web Audio 解码完成，时长 ${decoded.duration.toFixed(2)} 秒。`);
         } catch (error) {
-          setStatus(webAudioStatus, `Web Audio path failed:\n${error && error.message ? error.message : error}`);
+          setStatus(webAudioStatus, `Web Audio 路径失败：\n${error && error.message ? error.message : error}`);
         }
       });
 
       const playHowl = (html5) => {
         stopHowl();
         if (typeof Howl === 'undefined') {
-          setStatus(howlerStatus, 'Howler CDN did not load.');
+          setStatus(howlerStatus, 'Howler CDN 加载失败。');
           return;
         }
 
@@ -158,11 +155,11 @@
           src: [audioUrl],
           html5,
           preload: true,
-          onload: () => setStatus(howlerStatus, `Howler loaded with html5=${String(html5)}.`),
+          onload: () => setStatus(howlerStatus, `Howler 加载完成，html5=${String(html5)}。`),
           onloaderror: (_id, error) =>
-            setStatus(howlerStatus, `Howler load error (html5=${String(html5)}):\n${error}`),
+            setStatus(howlerStatus, `Howler 加载失败（html5=${String(html5)}）：\n${error}`),
           onplayerror: (_id, error) =>
-            setStatus(howlerStatus, `Howler play error (html5=${String(html5)}):\n${error}`)
+            setStatus(howlerStatus, `Howler 播放失败（html5=${String(html5)}）：\n${error}`)
         });
         activeHowl.play();
       };
