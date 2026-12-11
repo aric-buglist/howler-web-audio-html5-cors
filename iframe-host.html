@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Same-origin preview iframe check</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f6f8fb;
+      }
+      iframe {
+        width: 390px;
+        height: 760px;
+        border: 1px solid #cbd5e1;
+        border-radius: 18px;
+        background: #fff;
+      }
+      pre {
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 12px;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Same-origin iframe, no sandbox attribute</h1>
+    <pre id="origin"></pre>
+    <iframe src="./index.html" title="Minimal audio demo"></iframe>
+
+    <script>
+      document.querySelector('#origin').textContent = [
+        `Host origin: ${location.origin}`,
+        'The child iframe has no sandbox="allow-same-origin" restriction in this demo.',
+        'A same-origin iframe does not remove the Origin header from child-to-remote requests.'
+      ].join('\n');
+    </script>
+  </body>
+</html>
