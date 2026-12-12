@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <button id="t1">Test CORS</button>
+    <script>
+        const url = 'https://elp-asset.luca-ai-bio.com/user-upload/courseware/202612/09/13c2bd4a-1bea-4c8f-bb2f-fa2f1f5417fc.mp3';
+        document.getElementById('t1').addEventListener('click', () => {
+            const audio = new Audio(url);
+            audio.play();
+        });
+    </script>
+</body>
+
+</html>
