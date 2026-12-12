@@ -1,7 +1,7 @@
 _default:
     @just --list
 
-alias dp := dp
+alias dp := deploy
 alias rl := release
 
 # bump version to next prerelease (beta)
