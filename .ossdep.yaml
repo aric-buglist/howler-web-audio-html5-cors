@@ -1,0 +1,10 @@
+# .ossdep.yaml — ossdep project config
+oss: "oss://mt-elp-beta/apps/gh_pages/"   # single OSS URI: bucket + prefix
+profile: "mt-elp-beta"                      # aliyun CLI profile; empty = current
+
+dist: "./src"                   # build output directory
+keep: 5                          # version dirs kept under versions/ (latest not counted)
+
+exclude:
+  - "**/*.map"
+  - "**/.DS_Store"
