@@ -4,19 +4,21 @@
 
 ## 页面说明
 
-- `index.html`：问题路径对比页。
+- `src/index.html`：问题路径对比页。
   - 普通 `<audio>` 元素
   - Web Audio：`fetch → ArrayBuffer → decodeAudioData()`
   - Howler `html5: false`（Web Audio 模式）
   - Howler `html5: true`（HTML5 Audio 模式）
-- `fixed.html`：修复版本，只使用 HTML5 Audio / Howler `html5: true` 播放远程音频。
-- `iframe-host.html`：同源 iframe 容器检查，用于排除预览 iframe 沙箱配置导致 CORS 的可能性。
+- `src/fixed.html`：修复版本，只使用 HTML5 Audio / Howler `html5: true` 播放远程音频。
+- `src/iframe-host.html`：同源 iframe 容器检查，用于排除预览 iframe 沙箱配置导致 CORS 的可能性。
 - `docs/analysis.md`：完整问题分析日志。
+
+`src/` 目录即 GitHub Pages 的发布目录，页面之间的相对链接都在该目录内闭合。
 
 ## 本地运行
 
 ```bash
-cd howler-web-audio-html5-cors
+cd howler-web-audio-html5-cors/src
 python3 -m http.server 8080
 ```
 

@@ -291,6 +291,6 @@ const decoded = await audioContext.decodeAudioData(buffer);
 
 ## 10. 本 demo 对应关系
 
-- `index.html`：对比普通 HTMLAudio、Web Audio `fetch + decodeAudioData`、Howler `html5: false`、Howler `html5: true`。
-- `iframe-host.html`：验证同源 iframe 在没有 `sandbox` 时只是容器，不改变音频请求的安全模型。
+- `src/index.html`：对比普通 HTMLAudio、Web Audio `fetch + decodeAudioData`、Howler `html5: false`、Howler `html5: true`。
+- `src/iframe-host.html`：验证同源 iframe 在没有 `sandbox` 时只是容器，不改变音频请求的安全模型。
 - `README.md`：本地启动方式和路径对照表。
